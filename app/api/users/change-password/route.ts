@@ -1,34 +1,40 @@
 
 import { connectDB } from "@/lib/mongodb";
 import { changePasswordSchema } from "@/validations/user.schema";
+import { changeUserPassword } from "@/services/user.service";
+import { requireRole } from "@/lib/auth-guard";
+
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
-import mongoose from "mongoose";
-import { changeUserPassword } from '@/services/user.service';
 
 export async function PATCH(req: NextRequest) {
   try {
     await connectDB();
 
+    // Verify JWT and get authenticated user
+    const authUser = await requireRole([
+      "admin",
+      "user",
+      "wholesale",
+    ]);
+
+    if (!authUser) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Unauthorized. Please login first.",
+        },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
 
     const validatedData = changePasswordSchema.parse(body);
 
-    // Temporary: Get user ID from request body
-    const userId = body.userId;
-
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Invalid user ID",
-        },
-        { status: 400 }
-      );
-    }
-
+    // Get user ID from verified JWT, not request body
     const result = await changeUserPassword(
-      userId,
+      authUser.userId,
       validatedData.currentPassword,
       validatedData.newPassword
     );
@@ -37,7 +43,6 @@ export async function PATCH(req: NextRequest) {
       success: true,
       message: result.message,
     });
-
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
