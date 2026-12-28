@@ -1,11 +1,8 @@
 import { connectDB } from "@/lib/mongodb";
 import {
-  createUser,
   getUsers,
 } from "@/services/user.service";
-import { createUserSchema } from "@/validations/user.schema";
-import { NextRequest, NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { NextResponse } from "next/server";
 
 // GET ALL USERS
 export async function GET() {
@@ -30,4 +27,3 @@ export async function GET() {
     );
   }
 }
-

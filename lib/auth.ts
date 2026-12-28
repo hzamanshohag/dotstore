@@ -1,4 +1,6 @@
 
+import "server-only";
+
 import { SignJWT, jwtVerify } from "jose";
 import { UserRole } from "@/types/user";
 
@@ -28,10 +30,14 @@ export async function generateToken(
 
 // VERIFY JWT
 export async function verifyToken(token: string) {
-  const { payload } = await jwtVerify(
-    token,
-    JWT_SECRET
-  );
+  try {
+    const { payload } = await jwtVerify(token, JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
 
-  return payload;
+    return payload;
+  } catch (error) {
+    console.error("JWT VERIFICATION ERROR:", error);
+    return null;
+  }
 }

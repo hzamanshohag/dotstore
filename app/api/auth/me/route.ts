@@ -9,17 +9,7 @@ export async function GET() {
 
     const authUser = await requireAuth();
 
-    if (!authUser) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Unauthorized. Please login first.",
-        },
-        { status: 401 }
-      );
-    }
-
-    const user = await User.findById(authUser.userId)
+    const user = await User.findById(authUser.id)
       .select("-password")
       .lean();
 
@@ -43,7 +33,7 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        message: "Failed to fetch profile",
+        message: "No user found",
       },
       { status: 500 }
     );

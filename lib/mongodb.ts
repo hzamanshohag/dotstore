@@ -7,37 +7,14 @@ if (!MONGODB_URI) {
   throw new Error("MONGODB_URI is not defined");
 }
 
-interface MongooseCache {
-  conn: typeof mongoose | null;
-  promise: Promise<typeof mongoose> | null;
-}
-
-declare global {
-  var mongooseCache: MongooseCache | undefined;
-}
-
-const cached = global.mongooseCache ?? {
-  conn: null,
-  promise: null,
-};
-
-global.mongooseCache = cached;
-
 export async function connectDB() {
-  if (cached.conn) {
-    return cached.conn;
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
   }
 
-  if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI as string);
+  if (mongoose.connection.readyState === 2) {
+    return mongoose.connection.asPromise();
   }
 
-  try {
-    cached.conn = await cached.promise;
-  } catch (error) {
-    cached.promise = null;
-    throw error;
-  }
-
-  return cached.conn;
+  return mongoose.connect(MONGODB_URI as string);
 }

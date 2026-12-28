@@ -11,7 +11,6 @@ export interface IUser {
 
   // Order References
   orders: mongoose.Types.ObjectId[];
-
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
 
@@ -51,6 +50,7 @@ const UserSchema = new Schema<IUser>(
       type: String,
       required: [true, "Phone is required"],
       trim: true,
+      unique: true,
     },
 
     role: {

@@ -19,6 +19,25 @@ export async function POST(req: NextRequest) {
       validatedData.password
     );
 
+        // Only active users can log in
+    if (user.status !== "active") {
+      const messages: Record<string, string> = {
+        pending: "Your account is pending approval.",
+        inactive: "Your account is inactive. Please contact support.",
+        suspended: "Your account has been suspended. Please contact support.",
+      };
+
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            messages[user.status] ||
+            "Your account is not allowed to log in.",
+        },
+        { status: 403 }
+      );
+    }
+
     // Generate NEW JWT on every successful login
     const token = await generateToken(
       user._id,
@@ -70,7 +89,17 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            message: "Your account is inactive or suspended",
+            message: "Account is inactive. Please contact support.",
+          },
+          { status: 403 }
+        );
+      }
+
+      if (error.message === "ACCOUNT_BANNED") {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Account is banned. Please contact support.",
           },
           { status: 403 }
         );

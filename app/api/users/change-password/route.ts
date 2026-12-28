@@ -1,8 +1,8 @@
 
+import { requireAnyRole } from "@/lib/auth-guard";
 import { connectDB } from "@/lib/mongodb";
-import { changePasswordSchema } from "@/validations/user.schema";
 import { changeUserPassword } from "@/services/user.service";
-import { requireRole } from "@/lib/auth-guard";
+import { changePasswordSchema } from "@/validations/user.schema";
 
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
@@ -11,38 +11,60 @@ export async function PATCH(req: NextRequest) {
   try {
     await connectDB();
 
-    // Verify JWT and get authenticated user
-    const authUser = await requireRole([
+    // Authenticate user
+    const authUser = await requireAnyRole([
       "admin",
       "user",
       "wholesale",
     ]);
 
-    if (!authUser) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Unauthorized. Please login first.",
-        },
-        { status: 401 }
-      );
-    }
-
     const body = await req.json();
 
+    // Admin password reset
+    if (authUser.role === "admin" && body.userId) {
+      const { userId, newPassword } = body;
+
+      if (
+        typeof newPassword !== "string" ||
+        newPassword.length < 6 ||
+        newPassword.length > 12
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Password must be between 6 and 12 characters.",
+          },
+          { status: 400 },
+        );
+      }
+
+      const result = await changeUserPassword(
+        userId,
+        null,
+        newPassword,
+      );
+
+      return NextResponse.json({
+        success: true,
+        message: result.message,
+      });
+    }
+
+    // Validate user / wholesale password change
     const validatedData = changePasswordSchema.parse(body);
 
-    // Get user ID from verified JWT, not request body
+    // Change authenticated user's own password
     const result = await changeUserPassword(
-      authUser.userId,
+      authUser.id,
       validatedData.currentPassword,
-      validatedData.newPassword
+      validatedData.newPassword,
     );
 
     return NextResponse.json({
       success: true,
       message: result.message,
     });
+
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
@@ -51,7 +73,7 @@ export async function PATCH(req: NextRequest) {
           message: "Validation failed",
           errors: error.flatten(),
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -60,9 +82,9 @@ export async function PATCH(req: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            message: "User not found",
+            message: "User not found.",
           },
-          { status: 404 }
+          { status: 404 },
         );
       }
 
@@ -70,9 +92,20 @@ export async function PATCH(req: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            message: "Current password is incorrect",
+            message: "Current password is incorrect.",
+            field: "currentPassword",
           },
-          { status: 400 }
+          { status: 400 },
+        );
+      }
+
+      if (error.message === "INVALID_USER_ID") {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Invalid user ID.",
+          },
+          { status: 400 },
         );
       }
     }
@@ -82,9 +115,9 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        message: "Failed to change password",
+        message: "Failed to change password.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

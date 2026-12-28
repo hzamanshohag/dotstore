@@ -1,26 +1,115 @@
+
 @import "tailwindcss";
 
+/* ========================================
+   DOTSTORE THEME
+======================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand colors */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  --primary-soft: #dbeafe;
+
+  /* Background colors */
+  --background: #f8faff;
+  --surface: #ffffff;
+  --surface-secondary: #f9fafb;
+
+  /* Text colors */
+  --foreground: #14213d;
+  --text-primary: #14213d;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+
+  /* Border and focus */
+  --border: #e5e7eb;
+  --border-focus: #2563eb;
+  --focus-ring: rgba(37, 99, 235, 0.1);
+
+  /* Effects */
+  --shadow-primary: rgba(37, 99, 235, 0.15);
+  --radius: 12px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ========================================
+   GLOBAL STYLES
+======================================== */
+
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ========================================
+   DOTSTORE REUSABLE CLASSES
+======================================== */
+
+@layer utilities {
+  .bg-brand {
+    background-color: var(--primary);
+  }
+
+  .bg-brand-hover:hover {
+    background-color: var(--primary-hover);
+  }
+
+  .bg-brand-light {
+    background-color: var(--primary-light);
+  }
+
+  .text-brand {
+    color: var(--primary);
+  }
+
+  .text-brand-dark {
+    color: var(--primary-hover);
+  }
+
+  .text-main {
+    color: var(--text-primary);
+  }
+
+  .text-secondary {
+    color: var(--text-secondary);
+  }
+
+  .border-brand {
+    border-color: var(--primary);
+  }
+
+  .input-brand {
+    background-color: var(--surface-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+  }
+
+  .input-brand::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input-brand:focus {
+    background-color: var(--surface);
+    border-color: var(--border-focus);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--focus-ring);
+  }
+
+  .shadow-brand {
+    box-shadow: 0 20px 70px -20px var(--shadow-primary);
+  }
+
+  .shadow-brand-button {
+    box-shadow: 0 8px 20px -5px var(--shadow-primary);
+  }
 }

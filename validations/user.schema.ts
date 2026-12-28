@@ -3,8 +3,13 @@ import { z } from "zod";
 export const createUserSchema = z.object({
   name: z.string().min(2).max(20),
   email: z.string().email().optional().or(z.literal("")),
-  password: z.string().min(6).max(12).optional(),
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters")
+    .max(12, "Password cannot exceed 12 characters")
+    .optional(),
   phone: z.string().min(11),
+  deliveryAddress: z.string().trim().optional(),
 });
 
 export const updateUserSchema = z.object({
