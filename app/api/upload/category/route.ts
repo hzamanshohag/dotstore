@@ -35,11 +35,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > 10 * 1024 * 1024) {
       return NextResponse.json(
         {
           success: false,
-          message: "Image must be smaller than 5MB.",
+          message: "Image must be smaller than 10MB.",
         },
         { status: 400 }
       );

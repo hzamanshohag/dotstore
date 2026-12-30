@@ -367,57 +367,68 @@ export async function getProductBySlug(slug: string) {
 
 // ─── Get Product By Slug Or ID ─────────────────────────
 
-export async function getProductBySlugOrId(identifier: string) {
-  "use cache";
 
+
+
+export async function getProductBySlugOrId(
+  identifier: string
+) {
   const value = identifier.trim();
 
   if (!value) {
     return null;
   }
 
-  cacheTag(PRODUCTS_CACHE_TAG);
+  const isObjectId = /^[a-fA-F0-9]{24}$/.test(value);
 
-  let product;
+  const filter = isObjectId
+    ? {
+        _id: new Types.ObjectId(value),
+        status: "active",
+      }
+    : {
+        slug: value.toLowerCase(),
+        status: "active",
+      };
 
-  if (
-    Types.ObjectId.isValid(value) &&
-    /^[a-fA-F0-9]{24}$/.test(value)
-  ) {
-    cacheTag(productIdTag(value));
+  const startTime = Date.now();
 
-    product = await Product.findOne({
-      _id: new Types.ObjectId(value),
-      status: "active",
-    })
-      .populate("category", "name slug")
-      .populate("categoryPath.categoryId", "name slug")
-      .lean();
-  } else {
-    const normalizedSlug = value.toLowerCase();
+  try {
+    console.log("[PRODUCT SERVICE] Searching:", value);
 
-    cacheTag(productSlugTag(normalizedSlug));
+    const product = await Product.findOne(filter)
+      .lean()
+      .exec();
 
-    product = await Product.findOne({
-      slug: normalizedSlug,
-      status: "active",
-    })
-      .populate("category", "name slug")
-      .populate("categoryPath.categoryId", "name slug")
-      .lean();
+    console.log(
+      "[PRODUCT SERVICE] Query completed:",
+      Date.now() - startTime,
+      "ms"
+    );
+
+    if (!product) {
+      console.log("[PRODUCT SERVICE] Product not found");
+      return null;
+    }
+
+    // Convert MongoDB values into plain serializable data.
+    const serializedProduct = JSON.parse(
+      JSON.stringify(product)
+    );
+
+    return serializedProduct;
+  } catch (error) {
+    console.error(
+      "[PRODUCT SERVICE] Query error:",
+      error
+    );
+
+    throw error;
   }
-
-  if (!product) {
-    return null;
-  }
-
-  cacheTag(
-    productIdTag(product._id.toString()),
-    productSlugTag(product.slug)
-  );
-
-  return toCacheSafe(product);
 }
+
+
+
 
 // ─── Update Product ────────────────────────────────────
 

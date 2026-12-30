@@ -1,6 +1,7 @@
 
 import "server-only";
 
+import { Buffer } from "node:buffer";
 import cloudinary from "@/lib/cloudinary";
 
 export interface UploadedImage {
@@ -8,7 +9,7 @@ export interface UploadedImage {
   publicId: string;
 }
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",
@@ -22,14 +23,31 @@ export async function uploadImage(
   folder = "dotstore/uploads"
 ): Promise<UploadedImage> {
   try {
-    // Validate file
+    // Validate Cloudinary environment variables.
+    const requiredEnv = [
+      "CLOUDINARY_CLOUD_NAME",
+      "CLOUDINARY_API_KEY",
+      "CLOUDINARY_API_SECRET",
+    ];
+
+    const missingEnv = requiredEnv.filter(
+      (key) => !process.env[key]?.trim()
+    );
+
+    if (missingEnv.length > 0) {
+      throw new Error(
+        `Missing Cloudinary environment variables: ${missingEnv.join(", ")}`
+      );
+    }
+
+    // Validate file.
     if (!file || file.size === 0) {
       throw new Error("No image file provided.");
     }
 
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
       throw new Error(
-        "Only JPEG, PNG, WEBP and AVIF images are allowed."
+        `Unsupported image type: ${file.type}`
       );
     }
 
@@ -37,46 +55,72 @@ export async function uploadImage(
       throw new Error("Image size must be less than 5MB.");
     }
 
-    // Convert file to Buffer
+    // Convert File to Buffer.
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // Upload to Cloudinary
-    return await new Promise<UploadedImage>((resolve, reject) => {
-      const uploadStream = cloudinary.uploader.upload_stream(
-        {
-          folder,
-          resource_type: "image",
-          transformation: [
-            {
-              width: 500,
-              height: 500,
-              crop: "fill",
-              gravity: "auto",
-            },
-          ],
-        },
-        (error, result) => {
-          if (error) {
-            return reject(error);
+    if (!buffer.length) {
+      throw new Error("Image buffer is empty.");
+    }
+
+    // Upload to Cloudinary.
+    const uploadedImage = await new Promise<UploadedImage>(
+      (resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+          {
+            folder,
+            resource_type: "image",
+            transformation: [
+              {
+                width: 500,
+                height: 500,
+                crop: "fill",
+                gravity: "auto",
+              },
+            ],
+          },
+          (error, result) => {
+            if (error) {
+              console.error("CLOUDINARY CALLBACK ERROR:", {
+                message: error.message,
+                name: error.name,
+                http_code: error.http_code,
+              });
+
+              reject(
+                new Error(
+                  error.message || "Cloudinary upload failed."
+                )
+              );
+
+              return;
+            }
+
+            if (!result?.secure_url || !result.public_id) {
+              reject(
+                new Error("Invalid Cloudinary response.")
+              );
+
+              return;
+            }
+
+            resolve({
+              url: result.secure_url,
+              publicId: result.public_id,
+            });
           }
+        );
 
-          if (!result?.secure_url || !result.public_id) {
-            return reject(
-              new Error("Invalid Cloudinary response.")
-            );
-          }
+        uploadStream.on("error", (error) => {
+          console.error("CLOUDINARY STREAM ERROR:", error);
+          reject(error);
+        });
 
-          resolve({
-            url: result.secure_url,
-            publicId: result.public_id,
-          });
-        }
-      );
+        uploadStream.end(buffer);
+      }
+    );
 
-      uploadStream.on("error", reject);
-      uploadStream.end(buffer);
-    });
-  } catch (error) {
+    return uploadedImage;
+  } catch (error: unknown) {
     console.error("IMAGE UPLOAD ERROR:", error);
 
     throw error instanceof Error
