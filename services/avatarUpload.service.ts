@@ -1,4 +1,3 @@
-
 import cloudinary from "@/lib/cloudinary";
 
 export async function avatarUploadImage(file: File) {
@@ -48,7 +47,7 @@ export async function avatarUploadImage(file: File) {
             url: result.secure_url,
             publicId: result.public_id,
           });
-        }
+        },
       );
 
       uploadStream.on("error", (error) => {

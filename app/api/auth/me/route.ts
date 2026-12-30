@@ -1,39 +1,42 @@
-import { NextResponse } from "next/server";
-import { connectDB } from "@/lib/mongodb";
-import { requireAuth } from "@/lib/auth-guard";
-import User from "@/models/User";
+
+import { NextResponse, connection } from "next/server";
+import { getCurrentUser } from "@/lib/auth-guard";
 
 export async function GET() {
+  // Must execute outside try/catch.
+  await connection();
+
   try {
-    await connectDB();
-
-    const authUser = await requireAuth();
-
-    const user = await User.findById(authUser.id)
-      .select("-password")
-      .lean();
+    const user = await getCurrentUser();
 
     if (!user) {
       return NextResponse.json(
         {
           success: false,
-          message: "User not found",
+          message: "Unauthorized. Please login first.",
         },
-        { status: 404 }
+        { status: 401 }
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      data: user,
-    });
-  } catch (error) {
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Profile fetched successfully.",
+        data: user,
+      },
+      { status: 200 }
+    );
+  } catch (error: unknown) {
     console.error("GET PROFILE ERROR:", error);
 
     return NextResponse.json(
       {
         success: false,
-        message: "No user found",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to fetch profile.",
       },
       { status: 500 }
     );

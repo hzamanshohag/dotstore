@@ -3,15 +3,12 @@ import { avatarUploadImage } from "@/services/avatarUpload.service";
 import { CreateUserInput } from "@/types/user";
 import bcrypt from "bcryptjs";
 
-const DEFAULT_AVATAR =
-  "https://i.ibb.co.com/ttdtFnR/default-avatar.png";
-
-
+const DEFAULT_AVATAR = "https://i.ibb.co.com/ttdtFnR/default-avatar.png";
 
 // CREATE WHOLESALE ACCOUNT
 export async function createWholesale(
   data: CreateUserInput,
-  avatarFile?: File
+  avatarFile?: File,
 ) {
   // Use default password if not provided
   const password = data.password || "user123";

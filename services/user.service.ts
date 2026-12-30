@@ -1,20 +1,22 @@
 import User from "@/models/User";
-import bcrypt from "bcryptjs";
-import { CreateUserInput, UpdateUserInput } from "@/types/user";
 import { avatarUploadImage } from "@/services/avatarUpload.service";
+import { CreateUserInput, UpdateUserInput } from "@/types/user";
+import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 
 // GET ALL USERS
 export async function getUsers() {
-  return User.find()
-    .select("-password")
-    .sort({ createdAt: -1 })
-    // .populate({
-    //   path: "orders",
-    //   select:
-    //     "orderNumber userId products totalAmount paymentType paymentStatus status deliveryAddress createdAt",
-    // })
-    .lean();
+  return (
+    User.find()
+      .select("-password")
+      .sort({ createdAt: -1 })
+      // .populate({
+      //   path: "orders",
+      //   select:
+      //     "orderNumber userId products totalAmount paymentType paymentStatus status deliveryAddress createdAt",
+      // })
+      .lean()
+  );
 }
 
 // // GET SINGLE USER
@@ -29,21 +31,13 @@ export async function getUsers() {
 //     .lean();
 // }
 export async function getUserById(id: string) {
-  return User.findById(id)
-    .select("-password")
-    .lean();
+  return User.findById(id).select("-password").lean();
 }
 
-
-const DEFAULT_AVATAR =
-  "https://i.ibb.co.com/ttdtFnR/default-avatar.png";
-
+const DEFAULT_AVATAR = "https://i.ibb.co.com/ttdtFnR/default-avatar.png";
 
 // CREATE USER
-export async function createUser(
-  data: CreateUserInput,
-  avatarFile?: File
-) {
+export async function createUser(data: CreateUserInput, avatarFile?: File) {
   // Use default password if not provided
   const password = data.password || "user123";
 
@@ -75,13 +69,11 @@ export async function createUser(
 export async function updateUser(
   id: string,
   data: UpdateUserInput,
-  avatarFile?: File
+  avatarFile?: File,
 ) {
   try {
     // Find existing user
-    const existingUser = await User.findById(id).select(
-      "email phone"
-    );
+    const existingUser = await User.findById(id).select("email phone");
 
     if (!existingUser) {
       return null;
@@ -152,7 +144,7 @@ export async function updateUser(
       {
         new: true,
         runValidators: true,
-      }
+      },
     )
       .select("-password")
       .lean();
@@ -164,14 +156,11 @@ export async function updateUser(
     console.log("USER UPDATED SUCCESSFULLY:", id);
 
     return updatedUser;
-
   } catch (error) {
     console.error("UPDATE USER SERVICE ERROR:", error);
     throw error;
   }
 }
-
-
 
 // DELETE USER
 export async function deleteUser(id: string) {
@@ -220,11 +209,8 @@ export async function changeUserPassword(
   };
 }
 
- // login
-export async function loginUser(
-  identifier: string,
-  password: string
-) {
+// login
+export async function loginUser(identifier: string, password: string) {
   const normalizedIdentifier = identifier.trim();
 
   const user = await User.findOne({
@@ -242,10 +228,7 @@ export async function loginUser(
     throw new Error("ACCOUNT_INACTIVE");
   }
 
-  const isPasswordValid = await bcrypt.compare(
-    password,
-    user.password
-  );
+  const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
     throw new Error("INVALID_CREDENTIALS");
