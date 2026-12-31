@@ -1,31 +1,29 @@
-
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 
 import {
-  LayoutDashboard,
-  Package,
-  FolderTree,
-  ShoppingCart,
-  Users,
-  BriefcaseBusiness,
-  TicketPercent,
-  Star,
-  MessageSquare,
-  Settings,
-  Search,
   Bell,
-  Menu,
-  X,
+  BriefcaseBusiness,
   ChevronDown,
+  FolderTree,
+  LayoutDashboard,
+  Loader2,
   LogOut,
-  Store,
+  Menu,
+  Package,
   PanelLeftClose,
   PanelLeftOpen,
-  Loader2,
+  Search,
+  Settings,
+  ShoppingCart,
+  Star,
+  Store,
+  TicketPercent,
+  Users,
+  X,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -103,12 +101,17 @@ const navigationGroups: NavGroup[] = [
     ],
   },
   {
-    title: "COMMUNICATION",
+    title: "PAYMENT & DELIVERY",
     items: [
       {
-        label: "Messages",
-        href: "/admin/messages",
-        icon: MessageSquare,
+        label: "Delivery Areas",
+        href: "/admin/delivery-areas",
+        icon: Star,
+      },
+      {
+        label: "Payment Methods",
+        href: "/admin/payment-methods",
+        icon: Star,
       },
     ],
   },
@@ -155,38 +158,28 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col">
-
       {/* LOGO */}
       <div className="flex h-[72px] items-center gap-3 border-b border-[var(--border)] px-6">
-
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white">
           <Store size={22} />
         </div>
 
         <div>
-          <h2 className="text-lg font-bold text-main">
-            DotStore
-          </h2>
+          <h2 className="text-lg font-bold text-main">DotStore</h2>
 
-          <p className="text-xs text-secondary">
-            Admin Panel
-          </p>
+          <p className="text-xs text-secondary">Admin Panel</p>
         </div>
-
       </div>
 
       {/* NAVIGATION */}
       <div className="flex-1 space-y-7 overflow-y-auto px-4 py-6">
-
         {navigationGroups.map((group) => (
           <div key={group.title}>
-
             <p className="mb-3 px-3 text-[10px] font-bold tracking-[1.5px] text-[var(--text-muted)]">
               {group.title}
             </p>
 
             <div className="space-y-1">
-
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
@@ -208,9 +201,7 @@ function SidebarContent({
                       className="shrink-0"
                     />
 
-                    <span className="flex-1">
-                      {item.label}
-                    </span>
+                    <span className="flex-1">{item.label}</span>
 
                     {active && (
                       <span className="h-1.5 w-1.5 rounded-full bg-brand" />
@@ -218,16 +209,13 @@ function SidebarContent({
                   </Link>
                 );
               })}
-
             </div>
           </div>
         ))}
-
       </div>
 
       {/* VISIT STORE */}
       <div className="border-t border-[var(--border)] p-4">
-
         <Link
           href="/"
           onClick={onNavigate}
@@ -236,28 +224,21 @@ function SidebarContent({
           <Store size={19} />
           <span>Visit Store</span>
         </Link>
-
       </div>
 
       {/* ADMIN PROFILE */}
       <div className="border-t border-[var(--border)] p-4">
-
         <div className="flex items-center gap-3 rounded-xl p-2">
-
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-light font-bold text-brand">
             A
           </div>
 
           <div className="min-w-0 flex-1">
-
             <p className="truncate text-sm font-semibold text-main">
               Administrator
             </p>
 
-            <p className="truncate text-xs text-secondary">
-              Super Admin
-            </p>
-
+            <p className="truncate text-xs text-secondary">Super Admin</p>
           </div>
 
           {/* LOGOUT BUTTON */}
@@ -275,11 +256,8 @@ function SidebarContent({
               <LogOut size={18} />
             )}
           </button>
-
         </div>
-
       </div>
-
     </div>
   );
 }
@@ -297,16 +275,13 @@ export default function AdminDashboardShell({
   const router = useRouter();
 
   // Mobile Sidebar
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] =
-    useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // Desktop Sidebar
-  const [isSidebarCollapsed, setIsSidebarCollapsed] =
-    useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   // Logout Loading
-  const [isLoggingOut, setIsLoggingOut] =
-    useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // ============================================
   // LOGOUT HANDLER
@@ -328,7 +303,7 @@ export default function AdminDashboardShell({
 
       if (!response.ok || !result?.success) {
         throw new Error(
-          result?.message || `Logout failed (${response.status}).`
+          result?.message || `Logout failed (${response.status}).`,
         );
       }
 
@@ -336,15 +311,10 @@ export default function AdminDashboardShell({
 
       router.replace("/login");
       router.refresh();
-
     } catch (error) {
       console.error("ADMIN LOGOUT ERROR:", error);
 
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Logout failed."
-      );
+      toast.error(error instanceof Error ? error.message : "Logout failed.");
 
       setIsLoggingOut(false);
     }
@@ -364,7 +334,6 @@ export default function AdminDashboardShell({
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
-
       {/* ========================================
           DESKTOP SIDEBAR
       ======================================== */}
@@ -374,31 +343,20 @@ export default function AdminDashboardShell({
           isSidebarCollapsed ? "w-[80px]" : "w-[270px]"
         }`}
       >
-
         {/* COLLAPSED SIDEBAR */}
         {isSidebarCollapsed ? (
-
           <div className="flex h-full flex-col">
-
             {/* LOGO */}
             <div className="flex h-[72px] items-center justify-center border-b border-[var(--border)]">
-
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white">
                 <Store size={22} />
               </div>
-
             </div>
 
             {/* NAVIGATION ICONS */}
             <div className="flex-1 overflow-y-auto px-3 py-6">
-
               {navigationGroups.map((group) => (
-
-                <div
-                  key={group.title}
-                  className="mb-6 space-y-2"
-                >
-
+                <div key={group.title} className="mb-6 space-y-2">
                   {group.items.map((item) => {
                     const Icon = item.icon;
                     const active = isActive(item.href);
@@ -418,16 +376,12 @@ export default function AdminDashboardShell({
                       </Link>
                     );
                   })}
-
                 </div>
-
               ))}
-
             </div>
 
             {/* COLLAPSED LOGOUT */}
             <div className="border-t border-[var(--border)] p-3">
-
               <button
                 type="button"
                 onClick={handleLogout}
@@ -442,12 +396,10 @@ export default function AdminDashboardShell({
                   <LogOut size={20} />
                 )}
               </button>
-
             </div>
 
             {/* EXPAND SIDEBAR */}
             <div className="border-t border-[var(--border)] p-3">
-
               <button
                 type="button"
                 onClick={() => setIsSidebarCollapsed(false)}
@@ -456,17 +408,12 @@ export default function AdminDashboardShell({
               >
                 <PanelLeftOpen size={20} />
               </button>
-
             </div>
-
           </div>
-
         ) : (
-
           /* EXPANDED SIDEBAR */
 
           <div className="relative h-full">
-
             <SidebarContent
               pathname={pathname}
               onLogout={handleLogout}
@@ -482,11 +429,8 @@ export default function AdminDashboardShell({
             >
               <PanelLeftClose size={18} />
             </button>
-
           </div>
-
         )}
-
       </aside>
 
       {/* ========================================
@@ -495,21 +439,16 @@ export default function AdminDashboardShell({
 
       <div
         className={`min-h-screen transition-all duration-300 ${
-          isSidebarCollapsed
-            ? "lg:ml-[80px]"
-            : "lg:ml-[270px]"
+          isSidebarCollapsed ? "lg:ml-[80px]" : "lg:ml-[270px]"
         }`}
       >
-
         {/* ======================================
             TOP HEADER
         ====================================== */}
 
         <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-
           {/* HEADER LEFT */}
           <div className="flex items-center gap-3">
-
             {/* MOBILE MENU */}
             <button
               type="button"
@@ -530,12 +469,10 @@ export default function AdminDashboardShell({
                 Manage your store from here
               </p>
             </div>
-
           </div>
 
           {/* HEADER ACTIONS */}
           <div className="flex items-center gap-2 sm:gap-4">
-
             {/* SEARCH */}
             <button
               type="button"
@@ -558,26 +495,17 @@ export default function AdminDashboardShell({
 
             {/* PROFILE */}
             <div className="hidden items-center gap-2 border-l border-[var(--border)] pl-4 sm:flex">
-
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-light text-sm font-bold text-brand">
                 A
               </div>
 
               <div className="hidden md:block">
-                <p className="text-sm font-semibold text-main">
-                  Admin
-                </p>
+                <p className="text-sm font-semibold text-main">Admin</p>
 
-                <p className="text-xs text-secondary">
-                  Super Admin
-                </p>
+                <p className="text-xs text-secondary">Super Admin</p>
               </div>
 
-              <ChevronDown
-                size={16}
-                className="text-secondary"
-              />
-
+              <ChevronDown size={16} className="text-secondary" />
             </div>
 
             {/* HEADER LOGOUT */}
@@ -595,9 +523,7 @@ export default function AdminDashboardShell({
                 <LogOut size={20} />
               )}
             </button>
-
           </div>
-
         </header>
 
         {/* ======================================
@@ -607,7 +533,6 @@ export default function AdminDashboardShell({
         <main className="min-h-[calc(100vh-72px)] p-4 sm:p-6 lg:p-8">
           {children}
         </main>
-
       </div>
 
       {/* ========================================
@@ -615,12 +540,7 @@ export default function AdminDashboardShell({
       ======================================== */}
 
       {isMobileSidebarOpen && (
-
-        <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="presentation"
-        >
-
+        <div className="fixed inset-0 z-50 lg:hidden" role="presentation">
           {/* BACKDROP */}
           <button
             type="button"
@@ -631,20 +551,14 @@ export default function AdminDashboardShell({
 
           {/* MOBILE DRAWER */}
           <aside className="absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col border-r border-[var(--border)] bg-[var(--surface)] shadow-2xl">
-
             <div className="flex h-full items-center justify-between pr-4">
-
               <div className="h-full flex-1">
-
                 <SidebarContent
                   pathname={pathname}
-                  onNavigate={() =>
-                    setIsMobileSidebarOpen(false)
-                  }
+                  onNavigate={() => setIsMobileSidebarOpen(false)}
                   onLogout={handleLogout}
                   isLoggingOut={isLoggingOut}
                 />
-
               </div>
 
               {/* CLOSE BUTTON */}
@@ -656,15 +570,10 @@ export default function AdminDashboardShell({
               >
                 <X size={20} />
               </button>
-
             </div>
-
           </aside>
-
         </div>
-
       )}
-
     </div>
   );
 }
